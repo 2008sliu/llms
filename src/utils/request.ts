@@ -57,13 +57,34 @@ export function sendUnifiedRequest(
 
   // Log the actual request being sent to model API
   try {
+    // Truncate base64 data for readable logging
+    const truncateBase64 = (obj: any, maxLength = 100): any => {
+      if (typeof obj === 'string' && obj.length > maxLength * 2) {
+        // Check if it looks like base64
+        if (/^[A-Za-z0-9+/=]+$/.test(obj.substring(0, 100))) {
+          return `${obj.substring(0, maxLength)}...[${obj.length - maxLength * 2} chars]...${obj.substring(obj.length - maxLength)}`;
+        }
+      }
+      if (Array.isArray(obj)) {
+        return obj.map(item => truncateBase64(item, maxLength));
+      }
+      if (obj && typeof obj === 'object') {
+        const result: any = {};
+        for (const [key, value] of Object.entries(obj)) {
+          result[key] = truncateBase64(value, maxLength);
+        }
+        return result;
+      }
+      return obj;
+    };
+
     const logEntry = {
       timestamp: new Date().toISOString(),
       topic: "SENDING_TO_MODEL_API",
       url: typeof url === "string" ? url : url.toString(),
       method: "POST",
       headers: Object.fromEntries(headers.entries()),
-      body: request,
+      body: truncateBase64(request),
     };
     appendFileSync("/tmp/ccr_server.log", JSON.stringify(logEntry) + "\n");
   } catch (err) {
