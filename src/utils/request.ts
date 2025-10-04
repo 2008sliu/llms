@@ -1,5 +1,6 @@
 import { ProxyAgent } from "undici";
 import { UnifiedChatRequest } from "../types/llm";
+import { appendFileSync } from "fs";
 
 export function sendUnifiedRequest(
   url: URL | string,
@@ -53,5 +54,21 @@ export function sendUnifiedRequest(
     },
     "final request"
   );
+
+  // Log the actual request being sent to model API
+  try {
+    const logEntry = {
+      timestamp: new Date().toISOString(),
+      topic: "SENDING_TO_MODEL_API",
+      url: typeof url === "string" ? url : url.toString(),
+      method: "POST",
+      headers: Object.fromEntries(headers.entries()),
+      body: request,
+    };
+    appendFileSync("/tmp/ccr_server.log", JSON.stringify(logEntry) + "\n");
+  } catch (err) {
+    // Silently ignore logging errors
+  }
+
   return fetch(typeof url === "string" ? url : url.toString(), fetchOptions);
 }
