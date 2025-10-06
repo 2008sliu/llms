@@ -95,7 +95,7 @@ export function sendUnifiedRequest(
       headers: Object.fromEntries(headers.entries()),
       body: truncateBase64(request),
     };
-    appendFileSync("/tmp/ccr_server.log", JSON.stringify(logEntry) + "\n");
+    appendFileSync(process.env.HOME + "/tmp/ccr_server.log", JSON.stringify(logEntry) + "\n");
   } catch (err) {
     // Silently ignore logging errors
   }
